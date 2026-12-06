@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth/AuthContext';
+import AiSummaryPanel from '../components/AiSummaryPanel';
 import AssignedTasks from '../components/AssignedTasks';
 import ObservationList from '../components/ObservationList';
 import TaskForm from '../components/TaskForm';
@@ -77,6 +78,7 @@ export default function ChildDashboardPage() {
 
       <div className="dashboard-week">
         <WeeklyStats childId={childId} weekStart={weekStart} refreshKey={taskVersion} />
+        <AiSummaryPanel childId={childId} weekStart={weekStart} />
       </div>
 
       <div className="dashboard-grid">
