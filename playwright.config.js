@@ -7,6 +7,9 @@ module.exports = defineConfig({
   testDir: './e2e',
   timeout: 30000,
   retries: process.env.CI ? 1 : 0,
+  // All E2E tests share one backend and database, and Flow 2 changes a link,
+  // so the tests run one after another.
+  workers: 1,
 
   use: {
     baseURL: 'http://localhost:5173',
