@@ -31,7 +31,10 @@ function ParentHome() {
         {error && <p className="form-error" role="alert">{error}</p>}
         {!loading && !error && children.length === 0 && <p>No children are assigned to your account.</p>}
         {!loading && !error && children.length > 0 && <ul>{children.map((child) =>
-          <li key={child.id}>{child.name} — <Link to={`/parent/children/${child.id}/specialists`}>Linked specialists</Link></li>
+          <li key={child.id}>
+            {child.name} — <Link to={`/parent/children/${child.id}`}>Weekly dashboard</Link>
+            {' · '}<Link to={`/parent/children/${child.id}/specialists`}>Linked specialists</Link>
+          </li>
         )}</ul>}
         {!loading && !error && children.map((child) => (
   <div key={`task-form-${child.id}`}>
