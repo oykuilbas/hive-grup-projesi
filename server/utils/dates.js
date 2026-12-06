@@ -8,4 +8,16 @@ function isValidDate(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-module.exports = { isValidDate };
+// True when a valid date is a Monday (weeks run from Monday to Sunday, FR-M3-03).
+function isMonday(value) {
+  return isValidDate(value) && new Date(`${value}T00:00:00Z`).getUTCDay() === 1;
+}
+
+// addDays('2026-11-30', 6) === '2026-12-06'
+function addDays(value, days) {
+  const date = new Date(`${value}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+module.exports = { isValidDate, isMonday, addDays };
