@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware/authMiddleware');
 const canAccessChild = require('../middleware/canAccessChild');
+const { parseId } = canAccessChild;
 const { isValidDate } = require('../utils/dates');
 
 // M5 – Specialist observations (SDD Section 4).
@@ -80,6 +81,58 @@ router.post('/children/:childId/observations', requireAuth, canAccessChild, (req
   } catch (err) {
     console.error('Could not add observation:', err.message);
     res.status(500).json({ error: 'Could not add observation' });
+  }
+});
+
+// Finds the observation of :observationId and sets req.params.childId, so that
+// canAccessChild checks the parent / current link exactly as for :childId routes.
+function loadObservation(req, res, next) {
+  const id = parseId(req.params.observationId);
+  if (!id) {
+    return res.status(400).json({ error: 'Invalid observation ID' });
+  }
+
+  try {
+    const observation = db.prepare(
+      'SELECT id, child_id, specialist_id FROM observations WHERE id = ?'
+    ).get(id);
+    if (!observation) {
+      return res.status(404).json({ error: 'Observation not found' });
+    }
+
+    req.observation = observation;
+    req.params.childId = String(observation.child_id);
+    next();
+  } catch (err) {
+    console.error('Could not load observation:', err.message);
+    res.status(500).json({ error: 'Could not load observation' });
+  }
+}
+
+// M5 – Edit an observation (FR-M5-04, FR-M5-05). Only its author may edit it,
+// and only while still linked to the child. The entry is marked as edited.
+router.patch('/observations/:observationId', requireAuth, loadObservation, canAccessChild, (req, res) => {
+  if (req.user.role !== 'specialist' || req.observation.specialist_id !== req.user.id) {
+    return res.status(403).json({ error: 'Only the specialist who wrote this observation can edit it.' });
+  }
+
+  const error = validateObservation(req.body);
+  if (error) {
+    return res.status(400).json({ error });
+  }
+
+  try {
+    db.prepare(`
+      UPDATE observations
+      SET entry_date = ?, text = ?, is_edited = 1, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `).run(req.body.entry_date, req.body.text.trim(), req.observation.id);
+
+    const row = db.prepare(`${SELECT_OBSERVATION} WHERE o.id = ?`).get(req.observation.id);
+    res.json(toObservation(row));
+  } catch (err) {
+    console.error('Could not edit observation:', err.message);
+    res.status(500).json({ error: 'Could not edit observation' });
   }
 });
 

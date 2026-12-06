@@ -116,3 +116,69 @@ describe('HIVE-88 – Observation endpoints', () => {
     expect(response.status).toBe(403);
   });
 });
+
+describe('HIVE-89 – Editing an observation', () => {
+  async function createObservation(token) {
+    const response = await request(app)
+      .post(observationsPath())
+      .set('Authorization', `Bearer ${token}`)
+      .send({ entry_date: '2026-11-18', text: 'First version' });
+    expect(response.status).toBe(201);
+    return response.body;
+  }
+
+  test('Author edits the observation and it is marked as edited (FR-M5-04, FR-M5-05)', async () => {
+    const token = await tokenFor('linkedSpecialist');
+    const observation = await createObservation(token);
+
+    const response = await request(app)
+      .patch(`/api/observations/${observation.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ entry_date: '2026-11-19', text: 'Corrected version' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: observation.id,
+      entry_date: '2026-11-19',
+      text: 'Corrected version',
+      is_edited: true,
+    });
+
+    const parent = await tokenFor('parent');
+    const list = await request(app)
+      .get(observationsPath())
+      .set('Authorization', `Bearer ${parent}`);
+    const listed = list.body.find((item) => item.id === observation.id);
+    expect(listed.is_edited).toBe(true);
+    expect(listed.text).toBe('Corrected version');
+  });
+
+  test('Edited text is validated like a new observation', async () => {
+    const token = await tokenFor('linkedSpecialist');
+    const observation = await createObservation(token);
+
+    const response = await request(app)
+      .patch(`/api/observations/${observation.id}`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ entry_date: '2026-11-19', text: '' });
+
+    expect(response.status).toBe(400);
+  });
+
+  test('Unknown and invalid observation IDs are rejected', async () => {
+    const token = await tokenFor('linkedSpecialist');
+    const body = { entry_date: '2026-11-19', text: 'Text' };
+
+    const missing = await request(app)
+      .patch('/api/observations/99999')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
+    expect(missing.status).toBe(404);
+
+    const invalid = await request(app)
+      .patch('/api/observations/abc')
+      .set('Authorization', `Bearer ${token}`)
+      .send(body);
+    expect(invalid.status).toBe(400);
+  });
+});
