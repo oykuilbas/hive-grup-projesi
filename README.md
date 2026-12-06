@@ -82,6 +82,11 @@ The backend runs without any configuration. To override the defaults, copy `serv
 |---|---|---|
 | `JWT_SECRET` | a fixed development secret | Secret used to sign login tokens |
 | `PORT` | `3001` | Port of the API |
+| `AI_MODE` | `mock` | AI summary mode: `mock` (fixed sample summary, nothing is sent outside), `gemini` (real Gemini API) or `unavailable` (simulates an AI outage) |
+| `GEMINI_API_KEY` | – | Gemini API key from Google AI Studio, needed only for `AI_MODE=gemini` |
+| `GEMINI_MODEL` | `gemini-3.5-flash` | Gemini model used for summaries |
+
+Tests and CI always use the mock mode, so they never need a key. To try the real AI locally, set `AI_MODE=gemini` and your own `GEMINI_API_KEY` in `server/.env`. The key stays on the backend and must never be committed.
 
 ## API
 
