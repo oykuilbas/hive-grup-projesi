@@ -94,13 +94,27 @@ HIVE-87 (Flow 1 E2E test: parent assigns a task, child completes it) was merged 
 ## PMP-4. Progress Review: v0.2
 
 **Jira board screenshot:**  
+![Sprint 3 in Jira, 6–8 December 2026](img/pmp4-board.png)
+
+At the time of this screenshot, 25 of the 26 Sprint 3 tickets were Done. Only HIVE-24 (this progress review) was In Progress.
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| M1 – Login and roles | Completed in v0.1; its end-to-end test is planned for Sprint 4 | Done |
+| M2 – Linking specialists | Flow 2 end-to-end test: unlinking removes access (HIVE-66) | Done |
+| M3 – Weekly schedule | Completed in v0.1; its end-to-end test is planned for Sprint 4 | Done |
+| M4 – Tasks | Fixed development areas and required due date (FR-M4-02, FR-M4-03); unprotected walking-skeleton endpoint removed | Done |
+| M5 – Specialist entries | Observations table and endpoints, editing with the "edited" mark, list and form, API tests (HIVE-88 … HIVE-91) | Done |
+| M6 – Documents | Upload with type and size check, list, view and download, documents page, API tests (HIVE-93 … HIVE-96) | Done |
+| M7 – Weekly statistics | calculateWeeklyStats with unit tests, endpoint, statistics component (HIVE-98 … HIVE-100) | Done |
+| M8 – Role-based AI summary | AI module with Gemini client and mock mode, prompts, summary and feedback endpoints, panel, error message, API tests, Flow 3 end-to-end test (HIVE-102 … HIVE-109) | Done |
 
 **Changes to the plan (if any):**
+
+- Sprint 3 (planned for 23 November – 6 December) was started in Jira late, on 6 December 2026, after the exam week, as Sprint 1 had been. Its end date was moved to 8 December. To avoid this again, Sprint 4 is started on its first day.
+- The tasks for the final SRS and SDD (HIVE-113, HIVE-114) were added to Sprint 3, as planned in PMP-2, and assigned to Muhammed Fatih Karagöz. Three more tasks (HIVE-110 … HIVE-112) came from our own review of v0.1: removing the walking-skeleton endpoint `GET /api/tasks` (it returned every child's tasks to any logged-in user), enforcing the fixed development areas and the due date of tasks, and running the coverage report in CI with a 40% branch threshold.
+- All three critical flows passed in CI: Flow 1 (HIVE-87), Flow 2 (HIVE-66) and Flow 3 (HIVE-109). The [v0.2 CI run](https://github.com/oykuilbas/hive-grup-projesi/actions/runs/47659367252) recorded 87.89% backend branch coverage and 155 passing server tests.
+- Sprint 4 runs from 9 to 20 December and ends with release v1.0.
 
 ---
 
