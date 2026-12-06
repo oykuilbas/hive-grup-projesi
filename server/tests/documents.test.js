@@ -82,3 +82,65 @@ describe('HIVE-93 – Uploading documents', () => {
     expect(response.body.error).toMatch(/PDF, JPG and PNG/);
   });
 });
+
+describe('HIVE-94 – Listing, viewing and downloading documents', () => {
+  test('Parent and linked specialist see the list with name, type, uploader and date (FR-M6-03)', async () => {
+    const specialist = await tokenFor('linkedSpecialist');
+    const uploaded = await upload(specialist, PDF, 'report.pdf', 'application/pdf');
+    expect(uploaded.status).toBe(201);
+
+    for (const user of ['parent', 'linkedSpecialist']) {
+      const token = await tokenFor(user);
+      const response = await request(app)
+        .get(`/api/children/${ids.childId}/documents`)
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([
+        expect.objectContaining({
+          id: uploaded.body.id,
+          original_name: 'report.pdf',
+          file_type: 'pdf',
+          uploader_name: DEMO_USERS.linkedSpecialist.name,
+          uploaded_at: expect.any(String),
+        }),
+      ]);
+    }
+  });
+
+  test('Parent views a document in the browser (FR-M6-04)', async () => {
+    const token = await tokenFor('parent');
+    const uploaded = await upload(token, PDF, 'report.pdf', 'application/pdf');
+
+    const response = await request(app)
+      .get(`/api/documents/${uploaded.body.id}/view`)
+      .set('Authorization', `Bearer ${token}`)
+      .buffer(true)
+      .parse((res, callback) => {
+        const chunks = [];
+        res.on('data', (chunk) => chunks.push(chunk));
+        res.on('end', () => callback(null, Buffer.concat(chunks)));
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/application\/pdf/);
+    expect(response.headers['content-disposition']).toMatch(/^inline/);
+    expect(Buffer.compare(response.body, PDF)).toBe(0);
+  });
+
+  test('Linked specialist downloads a document with its original name (FR-M6-04)', async () => {
+    const parent = await tokenFor('parent');
+    const uploaded = await upload(parent, PNG, 'Çizim.png', 'image/png');
+
+    const specialist = await tokenFor('linkedSpecialist');
+    const response = await request(app)
+      .get(`/api/documents/${uploaded.body.id}/download`)
+      .set('Authorization', `Bearer ${specialist}`);
+
+    expect(response.status).toBe(200);
+    expect(response.headers['content-type']).toMatch(/image\/png/);
+    expect(response.headers['content-disposition']).toBe(
+      `attachment; filename*=UTF-8''${encodeURIComponent('Çizim.png')}`
+    );
+  });
+});
