@@ -204,3 +204,54 @@ button.primary {
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
+
+/* M6 – Documents */
+
+.upload-form {
+  max-width: 480px;
+  margin-bottom: 1.5rem;
+}
+
+.upload-form .primary {
+  margin-top: 0.75rem;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.data-table th,
+.data-table td {
+  text-align: left;
+  padding: 0.5rem;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.table-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.document-preview {
+  margin-top: 1.5rem;
+}
+
+.document-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.document-preview iframe {
+  width: 100%;
+  height: 600px;
+  border: 1px solid #d1d5db;
+}
+
+.document-preview img {
+  max-width: 100%;
+  border: 1px solid #d1d5db;
+}

@@ -11,6 +11,7 @@ import ChildHome from './pages/ChildHome';
 import LinkedSpecialistsPage from './pages/LinkedSpecialistsPage';
 import MyChildrenPage from './pages/MyChildrenPage';
 import ChildDashboardPage from './pages/ChildDashboardPage';
+import DocumentsPage from './pages/DocumentsPage';
 
 // Every page except login is inside <Layout> and protected by role.
 // To add a page, add a <Route> in the right role's group, for example:
@@ -75,6 +76,15 @@ function App() {
         <Route
           path="/specialist/children/:childId"
           element={<ProtectedRoute roles={['specialist']}><ChildDashboardPage /></ProtectedRoute>}
+        />
+        {/* M6 – Documents (not for the child) */}
+        <Route
+          path="/parent/children/:childId/documents"
+          element={<ProtectedRoute roles={['parent']}><DocumentsPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/specialist/children/:childId/documents"
+          element={<ProtectedRoute roles={['specialist']}><DocumentsPage /></ProtectedRoute>}
         />
       </Route>
 
