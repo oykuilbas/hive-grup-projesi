@@ -79,4 +79,18 @@ db.exec(`
   )
 `);
 
+// M5 – Specialist observations (HIVE-88). is_edited becomes 1 on the first edit (FR-M5-05).
+db.exec(`
+  CREATE TABLE IF NOT EXISTS observations (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    child_id      INTEGER NOT NULL REFERENCES children(id),
+    specialist_id INTEGER NOT NULL REFERENCES users(id),
+    entry_date    TEXT    NOT NULL,
+    text          TEXT    NOT NULL,
+    is_edited     INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
 module.exports = db;

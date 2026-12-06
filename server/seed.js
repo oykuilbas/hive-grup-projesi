@@ -17,7 +17,20 @@ const DEMO_USERS = {
 // Tables are emptied children-first so that foreign keys are never broken.
 // When you add a table that references users or children, delete from it here
 // before the existing lines.
-const TABLES_IN_DELETE_ORDER = ['events','links', 'tasks', 'children', 'users'];
+const TABLES_IN_DELETE_ORDER = ['observations', 'events', 'links', 'tasks', 'children', 'users'];
+
+// Seed dates are relative to the current week (Monday = 0, Sunday = 6), so the
+// weekly dashboard opens on a week that has sample data.
+function dayOfCurrentWeek(offset) {
+  const date = new Date();
+  date.setHours(12, 0, 0, 0);
+  date.setDate(date.getDate() - ((date.getDay() + 6) % 7) + offset);
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
+  ].join('-');
+}
 
 function seedDatabase() {
   const passwordHash = bcrypt.hashSync(DEMO_PASSWORD, 10);
@@ -51,13 +64,22 @@ seedLinks(db, { childId, userIds: ids });
   ids.parent
 );
 
+    // M5 – sample observations written by the linked teacher (synthetic text).
+    const insertObservation = db.prepare(
+      'INSERT INTO observations (child_id, specialist_id, entry_date, text) VALUES (?, ?, ?, ?)'
+    );
+    insertObservation.run(childId, ids.linkedSpecialist, dayOfCurrentWeek(1),
+      'Read a short story aloud with some help and answered two questions about it.');
+    insertObservation.run(childId, ids.linkedSpecialist, dayOfCurrentWeek(3),
+      'Joined a group game and waited for their turn without reminders.');
+
     return { userIds: ids, childId };
   });
 
   return run();
 }
 
-module.exports = { seedDatabase, DEMO_USERS, DEMO_PASSWORD };
+module.exports = { seedDatabase, dayOfCurrentWeek, DEMO_USERS, DEMO_PASSWORD };
 
 // Run only when called directly (npm run seed), not when imported by tests.
 if (require.main === module) {
