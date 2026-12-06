@@ -1,8 +1,8 @@
 # Software Design Document (SDD)
 
 **Team name:** Hive (Group 10, Section-1)  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-11-07
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-06
 
 ---
 
@@ -27,9 +27,11 @@ flowchart LR
 **Key design decisions:**
 
 - Every protected request verifies the user's JWT and role. For child-related resources, the backend also verifies the user's relationship to the child: ownership for parents, an active link for specialists, or the child's own account where access is permitted (FR-M1-06, FR-M2-07). A failed check returns HTTP 401 (no or invalid token) or HTTP 403 (no permission).
-- Weekly statistics are calculated by application code, not by the AI (FR-M7-01).
-- The AI module receives only records that the requesting user may see (FR-M8-03). In mock mode (`AI_MODE=mock`) no request is sent to the external provider; the module returns a fixed summary that matches the seed data, so tests do not depend on the external service (FR-M8-09).
-- The AI provider's API key is read from a backend `.env` file that is not committed to Git (NFR-03).
+- Records that are addressed by their own ID (observation, document, AI summary) are loaded first; then the same `canAccessChild` check runs for the record's child, so knowing an ID never gives access.
+- Weekly statistics are calculated by application code (`statsService.calculateWeeklyStats`), not by the AI (FR-M7-01).
+- The AI module receives only the selected week's records of the requested child, after the access check (FR-M8-03). The prompt contains no names or e-mail addresses (NFR-04). `AI_MODE` selects the client: `mock` (default; a fixed sample summary, no external request, used by tests and CI – FR-M8-09), `gemini` (real Gemini API, model set by `GEMINI_MODEL`) or `unavailable` (simulates an outage). When the AI cannot answer, the API returns 503 with a clear message and every other feature keeps working (FR-M8-08).
+- The AI provider's API key is read from a backend `.env` file that is not committed to Git and is sent to Gemini in a request header, never in a URL (NFR-03).
+- Uploaded files are stored in `server/uploads` (ignored by Git) under random names; the original name is kept only in the database. The type (PDF, JPG, PNG) and the 10 MB limit are checked on the backend (FR-M6-02).
 
 ### Technology Stack
 
@@ -39,7 +41,7 @@ flowchart LR
 | Backend | Node.js, Express, jsonwebtoken (JWT), bcrypt, multer (file upload) |
 | Database | SQLite |
 | AI | Gemini API, accessed only from the backend |
-| Testing | Jest + Supertest (backend unit and API tests), Vitest (frontend unit tests), Playwright (end-to-end tests) |
+| Testing | Jest + Supertest (backend unit and API tests, branch coverage threshold in CI), Playwright (end-to-end tests); Vitest for frontend unit tests is planned for v1.0 |
 | CI | GitHub Actions |
 
 ---
@@ -48,14 +50,15 @@ flowchart LR
 
 | Module | Main components | Implements requirements |
 |---|---|---|
-| M1 | Frontend: `LoginPage`, `AuthContext`, `ProtectedRoute`. Backend: `authRoutes`, `authService`, `authMiddleware` (`requireAuth`, `requireRole`), `users` table. | FR-M1-01 … FR-M1-07 |
-| M2 | Frontend: `LinkedSpecialistsPage` (parent), `MyChildrenPage` (specialist). Backend: `linkRoutes`, `linkService`, `accessMiddleware` (`canAccessChild`), `specialist_child_links` table. | FR-M2-01 … FR-M2-07 |
-| M3 | Frontend: `WeeklySchedule`, `AddEventForm`. Backend: `eventRoutes`, `eventService`, `events` table. | FR-M3-01 … FR-M3-05 |
-| M4 | Frontend: `TaskForm`, `ChildTasksPage`, `AssignedTasksPage`. Backend: `taskRoutes`, `taskService`, `tasks` table. | FR-M4-01 … FR-M4-07 |
-| M5 | Frontend: `ObservationList`, `ObservationForm`. Backend: `observationRoutes`, `observationService`, `observations` table. | FR-M5-01 … FR-M5-06 |
-| M6 | Frontend: `DocumentsPage`, `UploadForm`. Backend: `documentRoutes` (multer), `documentService`, `documents` table, uploads folder. | FR-M6-01 … FR-M6-05 |
+| M1 | Frontend: `LoginPage`, `AuthContext`, `ProtectedRoute`, `Layout`, shared request helper `api.js`. Backend: `authRoutes`, `authService`, `authMiddleware` (`requireAuth`, `requireRole`), `users` table. | FR-M1-01 … FR-M1-07 |
+| M2 | Frontend: `LinkedSpecialistsPage` (parent), `MyChildrenPage` (specialist). Backend: `m2Routes` (`createM2Router`), `canAccessChild` middleware, `links` table, `seedLinks`. | FR-M2-01 … FR-M2-07 |
+| M3 | Frontend: `WeeklySchedulePage`, `EventForm`. Backend: `eventRoutes`, `events` table. | FR-M3-01 … FR-M3-05 |
+| M4 | Frontend: `TaskForm`, `AssignedTasks`, `ChildHome` (the child's own task list). Backend: `taskRoutes`, `taskCompletionRoutes`, `assignedTaskRoutes`, `developmentAreas` (fixed list), `tasks` table. | FR-M4-01 … FR-M4-07 |
+| M5 | Frontend: `ObservationList`, `ObservationForm`. Backend: `observationRoutes`, `observations` table. | FR-M5-01 … FR-M5-06 |
+| M6 | Frontend: `DocumentsPage`, `UploadForm`. Backend: `documentRoutes` (multer), `documents` table, `server/uploads` folder. | FR-M6-01 … FR-M6-05 |
 | M7 | Frontend: `WeeklyStats`. Backend: `statsRoutes`, `statsService.calculateWeeklyStats` (pure function, unit tested). | FR-M7-01 … FR-M7-04 |
-| M8 | Frontend: `AiSummaryPanel`, `FeedbackButtons`. Backend: `aiSummaryRoutes`, `aiService` with `geminiClient` and `mockClient` (selected by the `AI_MODE` setting), parent and specialist prompts, `ai_summaries` and `ai_feedback` tables. | FR-M8-01 … FR-M8-09 |
+| M8 | Frontend: `AiSummaryPanel`, `FeedbackButtons`. Backend: `aiSummaryRoutes`, `services/ai`: `aiService` (selects `geminiClient` or `mockClient` by `AI_MODE`), `prompts` (parent and specialist), `ai_summaries` and `ai_feedback` tables. | FR-M8-01 … FR-M8-09 |
+| Shared | Frontend: `ChildDashboardPage` – the child profile and weekly dashboard of the parent and linked specialists, with the week selector, M7 statistics, M8 summary, M4 tasks and M5 observations; `weeks.js`. Backend: `utils/dates` (date checks). | – |
 
 ---
 
@@ -67,8 +70,8 @@ The database is SQLite with foreign key checks enabled (`PRAGMA foreign_keys = O
 erDiagram
     USERS ||--o{ CHILDREN : "is parent of"
     USERS ||--o| CHILDREN : "child account"
-    CHILDREN ||--o{ SPECIALIST_CHILD_LINKS : "has"
-    USERS ||--o{ SPECIALIST_CHILD_LINKS : "linked as specialist"
+    CHILDREN ||--o{ LINKS : "has"
+    USERS ||--o{ LINKS : "linked as specialist"
     CHILDREN ||--o{ EVENTS : "has"
     USERS ||--o{ EVENTS : "creates"
     CHILDREN ||--o{ TASKS : "has"
@@ -96,7 +99,7 @@ erDiagram
         int parent_id FK "parent's USERS.id"
         int user_id FK, UK "child's own USERS.id"
     }
-    SPECIALIST_CHILD_LINKS {
+    LINKS {
         int id PK
         int child_id FK
         int specialist_id FK
@@ -138,7 +141,7 @@ erDiagram
         int child_id FK
         int uploaded_by FK
         string original_name
-        string file_type
+        string file_type "pdf, jpg or png"
         int size_bytes
         string stored_path
         datetime uploaded_at
@@ -166,11 +169,11 @@ erDiagram
 |---|---|---|
 | USERS | M1 | One table for all roles; the role comes from the account (FR-M1-03). Email is unique. |
 | CHILDREN | M1, M2 | parent_id points to the parent's user record and user_id to the child's own account; both reference USERS. user_id is unique. |
-| SPECIALIST_CHILD_LINKS | M2 | Unique on (child_id, specialist_id). Unlinking deletes the row; the specialist's earlier tasks and observations are kept, but access ends immediately (FR-M2-07). |
+| LINKS | M2 | Table `links`. Unique on (child_id, specialist_id). Unlinking deletes the row; the specialist's earlier tasks and observations are kept, but access ends immediately (FR-M2-07). |
 | EVENTS | M3 | |
-| TASKS | M4, M7 | development_area is limited to the fixed list in FR-M4-02. M7 statistics are calculated from this table. |
-| OBSERVATIONS | M5 | is_edited is set to true on the first edit (FR-M5-05). |
-| DOCUMENTS | M6 | The file is stored in the uploads folder; the table keeps only its metadata. |
+| TASKS | M4, M7 | development_area must be one of the fixed list in FR-M4-02 and due_date is required (checked by the API). M7 statistics are calculated from this table. |
+| OBSERVATIONS | M5 | is_edited (0 or 1) is set to 1 on the first edit (FR-M5-05). The specialist type shown with an entry comes from the current link. |
+| DOCUMENTS | M6 | The file is stored in `server/uploads` under a random name (stored_path); the table keeps only its metadata. |
 | AI_SUMMARIES | M8 | source_records stores the type and id of each source record, e.g. `[{"type": "task", "id": 15}, {"type": "observation", "id": 7}]` (FR-M8-06). |
 | AI_FEEDBACK | M8 | Saves "helpful" or "incorrect" feedback (FR-M8-07). Unique on (summary_id, user_id); a new feedback from the same user replaces the earlier one. |
 
@@ -199,15 +202,17 @@ All endpoints except login require a valid JWT. For every endpoint that contains
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | /api/children/:childId/events?week=YYYY-MM-DD | List events of the selected week | Parent, linked specialist, child |
+| GET | /api/children/:childId/events?weekStart=YYYY-MM-DD | List events of the selected week (weekStart is a Monday) | Parent, linked specialist, child |
 | POST | /api/children/:childId/events | Add an event | Parent, linked specialist |
 
 ### M4 – Tasks
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | /api/children/:childId/events?week=YYYY-MM-DD | List events of the selected week | Parent, linked specialist, child |
-| POST | /api/children/:childId/events | Add an event | Parent, linked specialist |
+| GET | /api/children/:childId/tasks | List the child's tasks with their status | Parent, linked specialist, child |
+| POST | /api/children/:childId/tasks | Assign a task: title, description, development area (fixed list), due date | Parent, linked specialist |
+| PATCH | /api/tasks/:taskId/complete | Mark the task as completed | The child the task belongs to |
+| GET | /api/tasks/assigned | List the tasks the logged-in user assigned, with their status | Parent, specialist |
 
 ### M5 – Specialist entries
 
@@ -215,50 +220,50 @@ All endpoints except login require a valid JWT. For every endpoint that contains
 |---|---|---|---|
 | GET | /api/children/:childId/observations | List observations | Parent, linked specialist |
 | POST | /api/children/:childId/observations | Add an observation | Linked specialist |
-| PATCH | /api/observations/:observationId | Edit an observation | Author specialist, still linked |
+| PATCH | /api/observations/:observationId | Edit an observation; it is then marked as edited | Author specialist, still linked |
 
 ### M6 – Documents
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
 | GET | /api/children/:childId/documents | List documents | Parent, linked specialist |
-| POST | /api/children/:childId/documents | Upload a document (multipart) | Parent, linked specialist |
+| POST | /api/children/:childId/documents | Upload a document (multipart, field `file`; PDF, JPG or PNG, at most 10 MB) | Parent, linked specialist |
 | GET | /api/documents/:documentId/view | View a document in the browser | Parent, linked specialist |
 | GET | /api/documents/:documentId/download | Download a document | Parent, linked specialist |
 ### M7 – Weekly statistics
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| GET | /api/children/:childId/stats?week=YYYY-MM-DD | Weekly completion rate, total and by area | Parent, linked specialist |
+| GET | /api/children/:childId/stats?weekStart=YYYY-MM-DD | Weekly completion rate, total and by area (weekStart is a Monday) | Parent, linked specialist |
 
 ### M8 – Role-based AI summary
 
 | Method | Endpoint | Description | Access |
 |---|---|---|---|
-| POST | /api/children/:childId/ai-summaries | Create an AI summary for a week | Parent, linked specialist |
-| POST | /api/ai-summaries/:summaryId/feedback | Save helpful or incorrect feedback | Parent, linked specialist of the summary's child |
+| POST | /api/children/:childId/ai-summaries | Body `{ "weekStart": "YYYY-MM-DD" }`. Creates and saves a summary; returns 201 with the summary, the "AI-generated" label and its source records, or 503 when the AI service is unavailable | Parent, linked specialist |
+| POST | /api/ai-summaries/:summaryId/feedback | Body `{ "rating": "helpful" }` or `"incorrect"`; a new rating from the same user replaces the earlier one | Parent, linked specialist of the summary's child |
 
 ---
 
 ## 5. Critical Flows
 
-### Flow 1: A specialist assigns a task and the child completes it
+### Flow 1: A parent assigns a task and the child completes it
 
 ```mermaid
 sequenceDiagram
-    actor Specialist
+    actor Parent
     actor Child
     participant FE as React
     participant API as Express API
     participant DB as SQLite
 
-    Specialist->>FE: Fill in task form and save
+    Parent->>FE: Fill in task form and save
     FE->>API: POST /api/children/12/tasks with JWT
-    Note over API: Verify JWT and role, check link (FR-M2-07), validate data
+    Note over API: Verify JWT, check that the user is the parent of child 12, validate data
     API->>DB: Insert task with status Pending
     DB-->>API: Saved task
     API-->>FE: 201 Created with task
-    FE-->>Specialist: Task shown as Pending
+    FE-->>Parent: Task shown as Pending
 
     Child->>FE: Log in and open My tasks
     FE->>API: GET /api/children/12/tasks with JWT
@@ -273,11 +278,11 @@ sequenceDiagram
     API->>DB: Update status to Completed
     API-->>FE: 200 OK with updated task
 
-    Specialist->>FE: Open assigned tasks
-    FE->>API: GET /api/tasks/assigned with JWT
-    API->>DB: Select tasks assigned by this specialist
+    Parent->>FE: Reload the page
+    FE->>API: GET /api/children/12/tasks with JWT
+    API->>DB: Select tasks of child 12
     API-->>FE: 200 OK with tasks
-    FE-->>Specialist: Task shown as Completed
+    FE-->>Parent: Task shown as Completed
 ```
 
 ### Flow 2: An unlinked specialist loses access
@@ -318,7 +323,7 @@ sequenceDiagram
     participant AI as AI module - mock mode
 
     Parent->>FE: Open weekly dashboard
-    FE->>API: GET /api/children/12/stats?week=2026-11-02 with JWT
+    FE->>API: GET /api/children/12/stats?weekStart=2026-11-02 with JWT
     Note over API: Verify JWT, check that the user is the parent of child 12
     API->>DB: Select tasks due in the selected week
     DB-->>API: 5 tasks
@@ -327,9 +332,10 @@ sequenceDiagram
     FE-->>Parent: Statistics shown
 
     Parent->>FE: Request AI summary
-    FE->>API: POST /api/children/12/ai-summaries with JWT
-    API->>DB: Select tasks and observations the parent may see
-    API->>AI: Parent prompt with allowed records
+    FE->>API: POST /api/children/12/ai-summaries {weekStart: 2026-11-02} with JWT
+    Note over API: Verify JWT, check that the user is the parent of child 12
+    API->>DB: Select the week's tasks and observations of child 12
+    API->>AI: Parent prompt with the allowed records, without names
     AI-->>API: Fixed sample summary
     API->>DB: Save summary with source records
     API-->>FE: 201 Created with summary and source links
@@ -352,6 +358,18 @@ The main screens follow the example screens in Appendix A of the assignment, lim
 | Specialist – assign and track tasks | ![Specialist tasks](img/ui-specialist-tasks.png) | M4 |
 | Child – my tasks and schedule | ![Child tasks](img/ui-child-tasks.png) | M1, M3, M4 |
 
+Implemented pages (v0.2):
+
+| Address | Page | Roles | Module |
+|---|---|---|---|
+| `/login` | Login | Everyone | M1 |
+| `/parent`, `/specialist`, `/child` | Home page of each role | One role each | M1, M4 |
+| `/parent/children/:childId`, `/specialist/children/:childId` | Child profile and weekly dashboard: week selector, statistics, AI summary, tasks, observations | Parent, linked specialist | M4, M5, M7, M8 |
+| `/parent/children/:childId/documents`, `/specialist/children/:childId/documents` | Documents: upload, list, view, download | Parent, linked specialist | M6 |
+| `/parent/children/:childId/specialists` | Linked specialists | Parent | M2 |
+| `/specialist/children` | My children | Specialist | M2 |
+| `/…/children/:childId/schedule` | Weekly schedule | Parent, linked specialist, child | M3 |
+
 ---
 
 ## 7. Change Log
@@ -359,3 +377,4 @@ The main screens follow the example screens in Appendix A of the assignment, lim
 | Date | Change | By |
 |---|---|---|
 | 2026-11-07 | First version | Hive team |
+| 2026-12-06 | Final version (v0.2): module components and table names match the code (`links` table, `m2Routes`, `canAccessChild`); M4 API table corrected; `weekStart` query parameter; AI modes, 503 error and data minimisation; document storage; Flow 1 starts with the parent; implemented pages listed. | Muhammed Fatih Karagöz |

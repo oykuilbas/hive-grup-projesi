@@ -42,7 +42,7 @@ After `requireAuth`, `req.user` is:
 Routes with `:childId` must also check the user's relationship to the child (SDD Section 4):
 
 - parent → only their own child (`children.parent_id`)
-- specialist → only a child they are currently linked to (`specialist_child_links`)
+- specialist → only a child they are currently linked to (`links` table)
 - child → only themself, and only where the SDD access column allows it
 
 The exact function signature is announced by Elif in HIVE-61. Until it is merged, use a temporary stand-in that always allows access, and replace it when the real one arrives.
