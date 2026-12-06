@@ -93,4 +93,19 @@ db.exec(`
   )
 `);
 
+// M6 – Documents (HIVE-93). The file itself is stored in the uploads folder;
+// this table keeps only its metadata. file_type is 'pdf', 'jpg' or 'png'.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS documents (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    child_id      INTEGER NOT NULL REFERENCES children(id),
+    uploaded_by   INTEGER NOT NULL REFERENCES users(id),
+    original_name TEXT    NOT NULL,
+    file_type     TEXT    NOT NULL CHECK (file_type IN ('pdf', 'jpg', 'png')),
+    size_bytes    INTEGER NOT NULL,
+    stored_path   TEXT    NOT NULL,
+    uploaded_at   TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
 module.exports = db;
