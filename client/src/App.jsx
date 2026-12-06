@@ -10,6 +10,7 @@ import SpecialistHome from './pages/SpecialistHome';
 import ChildHome from './pages/ChildHome';
 import LinkedSpecialistsPage from './pages/LinkedSpecialistsPage';
 import MyChildrenPage from './pages/MyChildrenPage';
+import ChildDashboardPage from './pages/ChildDashboardPage';
 
 // Every page except login is inside <Layout> and protected by role.
 // To add a page, add a <Route> in the right role's group, for example:
@@ -65,6 +66,15 @@ function App() {
         <Route
           path="/child"
           element={<ProtectedRoute roles={['child']}><ChildHome /></ProtectedRoute>}
+        />
+        {/* Child profile and weekly dashboard (M5–M8) */}
+        <Route
+          path="/parent/children/:childId"
+          element={<ProtectedRoute roles={['parent']}><ChildDashboardPage /></ProtectedRoute>}
+        />
+        <Route
+          path="/specialist/children/:childId"
+          element={<ProtectedRoute roles={['specialist']}><ChildDashboardPage /></ProtectedRoute>}
         />
       </Route>
 

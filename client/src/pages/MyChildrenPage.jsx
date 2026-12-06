@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import AssignedTasks from '../components/AssignedTasks';
 import './m2.css';
@@ -47,6 +48,7 @@ export default function MyChildrenPage() {
           {children.map((child) => (
             <li key={child.id}>
               <h3>{child.name}</h3>
+              <Link to={`/specialist/children/${child.id}`}>Open child profile</Link>
               <AssignedTasks childId={child.id} />
             </li>
           ))}

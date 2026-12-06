@@ -141,3 +141,66 @@ button.primary {
 .page-message {
   padding: 1.5rem;
 }
+
+/* Child profile and weekly dashboard (M5–M8) */
+
+.dashboard-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 1rem;
+}
+
+.dashboard-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.dashboard form > button[type='submit'] {
+  margin-top: 0.75rem;
+}
+
+.record-list {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 0;
+}
+
+.record-item {
+  padding: 0.75rem;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+/* Highlights the record that a source link of the AI summary points to. */
+.record-item:target {
+  background: #fef9c3;
+  outline: 2px solid #ca8a04;
+}
+
+.record-meta {
+  font-size: 0.9rem;
+  color: #374151;
+}
+
+.badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  background: #e5e7eb;
+  font-size: 0.75rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
