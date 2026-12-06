@@ -37,8 +37,10 @@ describe('HIVE-104 – AI summary endpoint', () => {
 
     const response = await createSummary(token);
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(201);
     expect(response.body).toMatchObject({
+      id: expect.any(Number),
+      createdAt: expect.any(String),
       childId: ids.childId,
       weekStart: dayOfCurrentWeek(0),
       weekEnd: dayOfCurrentWeek(6),
@@ -60,7 +62,7 @@ describe('HIVE-104 – AI summary endpoint', () => {
 
     const response = await createSummary(token);
 
-    expect(response.status).toBe(200);
+    expect(response.status).toBe(201);
     expect(response.body.audience).toBe('specialist');
     expect(response.body.summary).toContain('Task completion: 3/5 (60%)');
   });
@@ -71,5 +73,66 @@ describe('HIVE-104 – AI summary endpoint', () => {
     const response = await createSummary(token, '2026-12-02');
 
     expect(response.status).toBe(400);
+  });
+});
+
+describe('HIVE-105 – Saved summaries and feedback', () => {
+  function sendFeedback(token, summaryId, rating) {
+    return request(app)
+      .post(`/api/ai-summaries/${summaryId}/feedback`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ rating });
+  }
+
+  test('The summary is saved with the type and id of its source records', async () => {
+    const token = await tokenFor('parent');
+    const response = await createSummary(token);
+
+    const row = db.prepare('SELECT * FROM ai_summaries WHERE id = ?').get(response.body.id);
+
+    expect(row).toMatchObject({
+      child_id: ids.childId,
+      requested_by: ids.userIds.parent,
+      week_start: dayOfCurrentWeek(0),
+      audience: 'parent',
+      summary_text: response.body.summary,
+    });
+    expect(JSON.parse(row.source_records)).toEqual(
+      response.body.sources.map(({ type, id }) => ({ type, id }))
+    );
+  });
+
+  test('Feedback is saved, and a new one from the same user replaces it (FR-M8-07)', async () => {
+    const token = await tokenFor('parent');
+    const summary = await createSummary(token);
+
+    const helpful = await sendFeedback(token, summary.body.id, 'helpful');
+    expect(helpful.status).toBe(200);
+    expect(helpful.body).toEqual({ summaryId: summary.body.id, rating: 'helpful' });
+
+    const incorrect = await sendFeedback(token, summary.body.id, 'incorrect');
+    expect(incorrect.status).toBe(200);
+
+    const rows = db.prepare('SELECT user_id, rating FROM ai_feedback WHERE summary_id = ?').all(summary.body.id);
+    expect(rows).toEqual([{ user_id: ids.userIds.parent, rating: 'incorrect' }]);
+  });
+
+  test('A linked specialist can rate a summary the parent asked for', async () => {
+    const parent = await tokenFor('parent');
+    const summary = await createSummary(parent);
+
+    const specialist = await tokenFor('linkedSpecialist');
+    const response = await sendFeedback(specialist, summary.body.id, 'helpful');
+
+    expect(response.status).toBe(200);
+  });
+
+  test('Invalid ratings and unknown summaries are rejected', async () => {
+    const token = await tokenFor('parent');
+    const summary = await createSummary(token);
+
+    expect((await sendFeedback(token, summary.body.id, 'great')).status).toBe(400);
+    expect((await sendFeedback(token, 99999, 'helpful')).status).toBe(404);
+    expect((await sendFeedback(token, 'abc', 'helpful')).status).toBe(400);
   });
 });

@@ -108,4 +108,31 @@ db.exec(`
   )
 `);
 
+// M8 – Saved AI summaries and their feedback (HIVE-105).
+// source_records is a JSON list such as [{"type":"task","id":15},{"type":"observation","id":7}].
+db.exec(`
+  CREATE TABLE IF NOT EXISTS ai_summaries (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    child_id       INTEGER NOT NULL REFERENCES children(id),
+    requested_by   INTEGER NOT NULL REFERENCES users(id),
+    week_start     TEXT    NOT NULL,
+    audience       TEXT    NOT NULL CHECK (audience IN ('parent', 'specialist')),
+    summary_text   TEXT    NOT NULL,
+    source_records TEXT    NOT NULL,
+    created_at     TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+// One feedback per user and summary; a new one replaces the earlier one.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS ai_feedback (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    summary_id INTEGER NOT NULL REFERENCES ai_summaries(id) ON DELETE CASCADE,
+    user_id    INTEGER NOT NULL REFERENCES users(id),
+    rating     TEXT    NOT NULL CHECK (rating IN ('helpful', 'incorrect')),
+    created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (summary_id, user_id)
+  )
+`);
+
 module.exports = db;
