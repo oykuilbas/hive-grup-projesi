@@ -29,6 +29,8 @@ test('HIVE-87 - Parent creates task, child completes it', async ({ browser }) =>
 
     await taskForm.getByLabel('Title *').fill(taskTitle);
     await taskForm.getByLabel('Description').fill('Read for 20 minutes');
+    await taskForm.getByLabel('Development Area').selectOption('Language');
+    await taskForm.getByLabel('Due Date').fill('2030-06-14');
 
     await taskForm.getByRole('button', { name: 'Create Task' }).click();
 

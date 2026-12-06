@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { api } from '../api';
+import { DEVELOPMENT_AREAS } from '../developmentAreas';
 
 export default function TaskForm({ childId, onCreated }) {
   const [form, setForm] = useState({
@@ -28,6 +29,16 @@ export default function TaskForm({ childId, onCreated }) {
       return;
     }
 
+    if (!form.development_area) {
+      setError('Choose a development area.');
+      return;
+    }
+
+    if (!form.due_date) {
+      setError('Due date is required.');
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -36,8 +47,8 @@ export default function TaskForm({ childId, onCreated }) {
         {
           title: form.title.trim(),
           description: form.description.trim() || null,
-          development_area: form.development_area.trim() || null,
-          due_date: form.due_date || null
+          development_area: form.development_area,
+          due_date: form.due_date
         }
       );
 
@@ -78,21 +89,28 @@ export default function TaskForm({ childId, onCreated }) {
           onChange={handleChange}
         />
 
-        <label htmlFor="task-area">Development Area</label>
-        <input
+        <label htmlFor="task-area">Development Area *</label>
+        <select
           id="task-area"
           name="development_area"
           value={form.development_area}
           onChange={handleChange}
-        />
+          required
+        >
+          <option value="">Choose an area</option>
+          {DEVELOPMENT_AREAS.map(area => (
+            <option key={area} value={area}>{area}</option>
+          ))}
+        </select>
 
-        <label htmlFor="task-due-date">Due Date</label>
+        <label htmlFor="task-due-date">Due Date *</label>
         <input
           id="task-due-date"
           name="due_date"
           type="date"
           value={form.due_date}
           onChange={handleChange}
+          required
         />
 
         <button type="submit" disabled={saving}>
