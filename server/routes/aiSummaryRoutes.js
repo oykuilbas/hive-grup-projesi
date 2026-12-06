@@ -2,6 +2,7 @@ const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware/authMiddleware');
 const canAccessChild = require('../middleware/canAccessChild');
+const { parseId } = canAccessChild;
 const aiService = require('../services/ai/aiService');
 const { buildSystemInstruction, buildPrompt, audienceForRole } = require('../services/ai/prompts');
 const { calculateWeeklyStats } = require('../services/statsService');
@@ -12,6 +13,9 @@ const router = express.Router();
 
 // Every summary carries this label on the screen (FR-M8-05).
 const AI_LABEL = 'AI-generated';
+
+// FR-M8-07 – the two feedback values.
+const RATINGS = ['helpful', 'incorrect'];
 
 function excerpt(text, length = 80) {
   return text.length > length ? `${text.slice(0, length - 1)}…` : text;
@@ -86,7 +90,25 @@ router.post('/children/:childId/ai-summaries', requireAuth, canAccessChild, asyn
       },
     });
 
-    res.json({
+    const sources = describeSources(records);
+
+    // The summary is saved with the type and id of each source record (HIVE-105).
+    const saved = db.prepare(`
+      INSERT INTO ai_summaries (child_id, requested_by, week_start, audience, summary_text, source_records)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(
+      childId,
+      req.user.id,
+      weekStart,
+      audience,
+      text,
+      JSON.stringify(sources.map(({ type, id }) => ({ type, id })))
+    );
+    const { created_at: createdAt } = db.prepare('SELECT created_at FROM ai_summaries WHERE id = ?')
+      .get(saved.lastInsertRowid);
+
+    res.status(201).json({
+      id: saved.lastInsertRowid,
       childId,
       weekStart,
       weekEnd: records.weekEnd,
@@ -94,11 +116,58 @@ router.post('/children/:childId/ai-summaries', requireAuth, canAccessChild, asyn
       label: AI_LABEL,
       mode,
       summary: text,
-      sources: describeSources(records),
+      sources,
+      createdAt,
     });
   } catch (err) {
     console.error('Could not create AI summary:', err.message);
     res.status(500).json({ error: 'Could not create the AI summary' });
+  }
+});
+
+// Finds the summary of :summaryId and sets req.params.childId, so that
+// canAccessChild checks the parent / current link of that summary's child.
+function loadSummary(req, res, next) {
+  const id = parseId(req.params.summaryId);
+  if (!id) {
+    return res.status(400).json({ error: 'Invalid summary ID' });
+  }
+
+  try {
+    const summary = db.prepare('SELECT id, child_id FROM ai_summaries WHERE id = ?').get(id);
+    if (!summary) {
+      return res.status(404).json({ error: 'Summary not found' });
+    }
+
+    req.summary = summary;
+    req.params.childId = String(summary.child_id);
+    next();
+  } catch (err) {
+    console.error('Could not load summary:', err.message);
+    res.status(500).json({ error: 'Could not load summary' });
+  }
+}
+
+// M8 – Save "helpful" or "incorrect" feedback for a summary (FR-M8-07).
+// Body: { "rating": "helpful" }. A second feedback from the same user replaces the first.
+router.post('/ai-summaries/:summaryId/feedback', requireAuth, loadSummary, canAccessChild, (req, res) => {
+  const rating = req.body && req.body.rating;
+  if (!RATINGS.includes(rating)) {
+    return res.status(400).json({ error: 'rating must be "helpful" or "incorrect".' });
+  }
+
+  try {
+    db.prepare(`
+      INSERT INTO ai_feedback (summary_id, user_id, rating)
+      VALUES (?, ?, ?)
+      ON CONFLICT (summary_id, user_id)
+      DO UPDATE SET rating = excluded.rating, created_at = CURRENT_TIMESTAMP
+    `).run(req.summary.id, req.user.id, rating);
+
+    res.json({ summaryId: req.summary.id, rating });
+  } catch (err) {
+    console.error('Could not save feedback:', err.message);
+    res.status(500).json({ error: 'Could not save feedback' });
   }
 });
 
