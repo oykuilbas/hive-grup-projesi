@@ -31,18 +31,8 @@ app.use('/api/children', eventRoutes);
 // M2 – child listing and parent-managed specialist links.
 app.use('/api', createM2Router({ db, requireAuth }));
 
-// Walking skeleton: return all tasks from the database.
-// Access checks are added with M4 (HIVE-80).
-app.get('/api/tasks', (req, res) => {
-  try {
-    const tasks = db
-      .prepare('SELECT id, child_id, title, status FROM tasks ORDER BY id')
-      .all();
-    res.json(tasks);
-  } catch (err) {
-    console.error('Could not read tasks:', err.message);
-    res.status(500).json({ error: 'Could not read tasks' });
-  }
-});
+// The walking-skeleton endpoint GET /api/tasks was removed: it returned every
+// child's tasks to any logged-in user without checking the child (FR-M2-07).
+// Tasks are read through GET /api/children/:childId/tasks instead.
 
 module.exports = app;
