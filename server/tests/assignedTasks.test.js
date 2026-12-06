@@ -65,7 +65,8 @@ describe('HIVE-82 – Assigned tasks endpoint', () => {
       .set('Authorization', `Bearer ${token}`)
       .send({
         title: 'Speech exercise',
-        development_area: 'Language'
+        development_area: 'Language',
+        due_date: '2026-11-21'
       });
 
     expect(create.status).toBe(201);
@@ -102,7 +103,11 @@ describe('HIVE-82 – Assigned tasks endpoint', () => {
     const create = await request(app)
       .post(`/api/children/${ids.childId}/tasks`)
       .set('Authorization', `Bearer ${parentToken}`)
-      .send({ title: 'Parent private assignment' });
+      .send({
+        title: 'Parent private assignment',
+        development_area: 'Self-Care',
+        due_date: '2026-11-22'
+      });
 
     expect(create.status).toBe(201);
 

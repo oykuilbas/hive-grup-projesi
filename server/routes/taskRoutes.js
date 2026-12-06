@@ -2,6 +2,8 @@ const express = require('express');
 const db = require('../db');
 const { requireAuth } = require('../middleware/authMiddleware');
 const canAccessChild = require('../middleware/canAccessChild');
+const { DEVELOPMENT_AREAS } = require('../developmentAreas');
+const { isValidDate } = require('../utils/dates');
 
 const router = express.Router();
 
@@ -40,6 +42,17 @@ router.post('/:childId/tasks', canAccessChild, (req, res) => {
       return res.status(400).json({ error: 'Title is required' });
     }
 
+    // FR-M4-02, FR-M4-03 – the area comes from the fixed list and a due date is required.
+    if (!DEVELOPMENT_AREAS.includes(development_area)) {
+      return res.status(400).json({
+        error: `Development area is required and must be one of: ${DEVELOPMENT_AREAS.join(', ')}`
+      });
+    }
+
+    if (!isValidDate(due_date)) {
+      return res.status(400).json({ error: 'Due date is required (YYYY-MM-DD)' });
+    }
+
     const result = db.prepare(`
       INSERT INTO tasks
         (child_id, title, description, development_area, due_date, assigned_by)
@@ -48,8 +61,8 @@ router.post('/:childId/tasks', canAccessChild, (req, res) => {
       childId,
       title.trim(),
       description ?? null,
-      development_area ?? null,
-      due_date ?? null,
+      development_area,
+      due_date,
       req.user.id
     );
 
