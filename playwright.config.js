@@ -20,6 +20,8 @@ module.exports = defineConfig({
     {
       command: 'npm run seed && npm start',
       cwd: './server',
+      // The AI summary always uses the mock mode in E2E tests (FR-M8-09).
+      env: { AI_MODE: 'mock' },
       url: 'http://localhost:3001/api/health',
       reuseExistingServer: !process.env.CI,
       timeout: 60000,
