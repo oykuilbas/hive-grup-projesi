@@ -53,6 +53,7 @@ export default function ChildDashboardPage() {
 
       <nav className="dashboard-links" aria-label="Child pages">
         <Link to={`${base}/children/${childId}/schedule`}>Weekly schedule</Link>
+        <Link to={`${base}/children/${childId}/documents`}>Documents</Link>
         {isParent && <Link to={`/parent/children/${childId}/specialists`}>Linked specialists</Link>}
       </nav>
 
