@@ -96,7 +96,7 @@ HIVE-87 (Flow 1 E2E test: parent assigns a task, child completes it) was merged 
 **Jira board screenshot:**  
 ![Sprint 3 in Jira, 6–8 December 2026](img/pmp4-board.png)
 
-At the time of this screenshot, Jira showed 17 of 26 tickets as Done and 9 as To Do. The table below records the work merged for v0.2.
+At the time of this screenshot, 25 of the 26 Sprint 3 tickets were Done. Only HIVE-24 (this progress review) was In Progress.
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
