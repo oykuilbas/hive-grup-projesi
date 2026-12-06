@@ -1,8 +1,8 @@
 # Software Requirements Specification (SRS)
 
 **Team name:** Hive (Group 10, Section-1)  
-**Version:** ☒ First version (Week 6) ☐ Final (Week 10)  
-**Last updated:** 2026-11-07
+**Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
+**Last updated:** 2026-12-06
 
 ---
 
@@ -119,7 +119,7 @@ The system is a web-based decision support platform that brings a child's parent
 | NFR-01 | Security | Passwords are stored only as bcrypt hashes; no plain-text password is stored or logged. |
 | NFR-02 | Security | Login tokens expire after 1 hour and contain no password or child record data. |
 | NFR-03 | Security | The AI provider's API key is stored only on the backend in an environment file that is excluded from Git; it never appears in frontend code or in the repository. |
-| NFR-04 | Privacy | The system uses only synthetic data created by the seed script; no real personal data is used at any stage. |
+| NFR-04 | Privacy | The system uses only synthetic data created by the seed script; no real personal data is used at any stage. The AI service receives only the selected week's records, without names or e-mail addresses. |
 | NFR-05 | Installability | The application shall be installable and runnable locally by following the README instructions, without requiring undocumented configuration steps. |
 
 ---
@@ -128,7 +128,7 @@ The system is a web-based decision support platform that brings a child's parent
 
 | Flow | Related requirements | Acceptance criteria |
 |---|---|---|
-| Flow 1: A specialist assigns a task and the child completes it | FR-M1-01, FR-M2-07, FR-M4-01, FR-M4-04, FR-M4-06, FR-M4-07 | *Given* a specialist linked to a child *When* the specialist assigns the task "Read for 20 minutes" and the child logs in and marks it as done *Then* the child first sees the task as "Pending", and the specialist then sees its status as "Completed". |
+| Flow 1: A parent assigns a task and the child completes it | FR-M1-01, FR-M1-05, FR-M4-01, FR-M4-04, FR-M4-06, FR-M4-07 | *Given* a parent and their child *When* the parent assigns the task "Read for 20 minutes" and the child logs in and marks it as done *Then* the child first sees the task as "Pending", and the parent then sees its status as "Completed". |
 | Flow 2: An unlinked specialist loses access | FR-M2-04, FR-M2-07 | *Given* a linked specialist who is logged in with a valid token *When* the parent unlinks the specialist and the specialist then requests the child's tasks *Then* the API returns HTTP 403 Forbidden and no child data is returned. |
 | Flow 3: The parent views weekly statistics and the AI summary | FR-M7-01, FR-M7-02, FR-M8-01, FR-M8-05, FR-M8-06, FR-M8-09 | *Given* a week with 5 tasks due (2 Language tasks, both completed; 3 Motor tasks, 1 completed) and the AI service in mock mode *When* the parent opens the weekly dashboard and requests the AI summary *Then* the total completion rate is shown as 60%, Language as 100% and Motor as 33%, and the summary is labelled "AI-generated" with links to its source records. |
 ---
@@ -202,3 +202,4 @@ flowchart LR
 | Date | Change | By |
 |---|---|---|
 | 2026-11-07 | First version | Hive team |
+| 2026-12-06 | Final version (v0.2). Flow 1 now starts with the parent, as in its end-to-end test (HIVE-87); assigning by a linked specialist is covered by the API tests. NFR-04 extended: no names or e-mail addresses are sent to the AI service. FR-M4-02 and FR-M4-03 are now enforced by the API and the task form. | Muhammed Fatih Karagöz |
