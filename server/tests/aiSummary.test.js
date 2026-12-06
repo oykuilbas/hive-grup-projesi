@@ -136,3 +136,47 @@ describe('HIVE-105 – Saved summaries and feedback', () => {
     expect((await sendFeedback(token, 'abc', 'helpful')).status).toBe(400);
   });
 });
+
+describe('HIVE-107 – AI service unavailable', () => {
+  afterEach(() => {
+    process.env.AI_MODE = 'mock';
+  });
+
+  test('A clear error is returned, nothing is saved, and other features keep working (FR-M8-08)', async () => {
+    process.env.AI_MODE = 'unavailable';
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const token = await tokenFor('parent');
+
+    const response = await createSummary(token);
+
+    expect(response.status).toBe(503);
+    expect(response.body.error).toMatch(/AI service is not available right now/);
+    expect(db.prepare('SELECT COUNT(*) AS count FROM ai_summaries').get().count).toBe(0);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+
+    const stats = await request(app)
+      .get(`/api/children/${ids.childId}/stats?weekStart=${dayOfCurrentWeek(0)}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(stats.status).toBe(200);
+
+    const tasks = await request(app)
+      .get(`/api/children/${ids.childId}/tasks`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(tasks.status).toBe(200);
+  });
+
+  test('Gemini mode without a key is reported in the same way', async () => {
+    process.env.AI_MODE = 'gemini';
+    const savedKey = process.env.GEMINI_API_KEY;
+    delete process.env.GEMINI_API_KEY;
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const token = await tokenFor('linkedSpecialist');
+
+    const response = await createSummary(token);
+
+    expect(response.status).toBe(503);
+    warn.mockRestore();
+    if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+  });
+});

@@ -27,6 +27,7 @@ export default function AiSummaryPanel({ childId, weekStart }) {
     try {
       setSummary(await api.post(`/children/${childId}/ai-summaries`, { weekStart }));
     } catch (err) {
+      setSummary(null);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -41,9 +42,11 @@ export default function AiSummaryPanel({ childId, weekStart }) {
       </p>
 
       <button type="button" className="primary" onClick={createSummary} disabled={loading}>
-        {loading ? 'Creating summary...' : summary ? 'Create a new summary' : 'Create AI summary'}
+        {loading ? 'Creating summary...' : summary ? 'Create a new summary' : error ? 'Try again' : 'Create AI summary'}
       </button>
 
+      {/* FR-M8-08 – e.g. "The AI service is not available right now…" (HTTP 503).
+          Only this panel shows the error; the rest of the page keeps working. */}
       {error && <p className="form-error" role="alert">{error}</p>}
 
       {summary && (

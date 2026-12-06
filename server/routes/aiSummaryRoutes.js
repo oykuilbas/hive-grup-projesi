@@ -17,6 +17,11 @@ const AI_LABEL = 'AI-generated';
 // FR-M8-07 – the two feedback values.
 const RATINGS = ['helpful', 'incorrect'];
 
+// FR-M8-08 – shown when the AI service cannot answer. Only this feature stops;
+// the rest of the application keeps working.
+const AI_UNAVAILABLE_MESSAGE =
+  'The AI service is not available right now. Please try again later. All other features keep working.';
+
 function excerpt(text, length = 80) {
   return text.length > length ? `${text.slice(0, length - 1)}…` : text;
 }
@@ -120,6 +125,11 @@ router.post('/children/:childId/ai-summaries', requireAuth, canAccessChild, asyn
       createdAt,
     });
   } catch (err) {
+    if (err instanceof aiService.AiUnavailableError) {
+      // The reason is logged on the server only; the key is never logged.
+      console.warn('AI service unavailable:', err.message);
+      return res.status(503).json({ error: AI_UNAVAILABLE_MESSAGE });
+    }
     console.error('Could not create AI summary:', err.message);
     res.status(500).json({ error: 'Could not create the AI summary' });
   }
