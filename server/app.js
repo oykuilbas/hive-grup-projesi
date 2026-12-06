@@ -12,6 +12,7 @@ const { createM2Router } = require('./routes/m2Routes');
 const observationRoutes = require('./routes/observationRoutes');
 const documentRoutes = require('./routes/documentRoutes');
 const statsRoutes = require('./routes/statsRoutes');
+const aiSummaryRoutes = require('./routes/aiSummaryRoutes');
 
 // The app is created here and started in index.js, so that API tests
 // (Jest + Supertest) can use the app without opening a port.
@@ -42,6 +43,9 @@ app.use('/api', documentRoutes);
 
 // M7 – Weekly statistics
 app.use('/api', statsRoutes);
+
+// M8 – Role-based AI summary
+app.use('/api', aiSummaryRoutes);
 
 // The walking-skeleton endpoint GET /api/tasks was removed: it returned every
 // child's tasks to any logged-in user without checking the child (FR-M2-07).
