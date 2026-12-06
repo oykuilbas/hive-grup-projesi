@@ -270,6 +270,13 @@ button.primary {
   display: grid;
   gap: 1rem;
   margin-bottom: 1rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .dashboard-week {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 .stats-total {
@@ -283,4 +290,56 @@ button.primary {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* M8 – AI summary */
+
+.ai-summary {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #c4b5fd;
+  border-radius: 8px;
+  background: #faf5ff;
+}
+
+.ai-label {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 999px;
+  background: #6d28d9;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ai-summary-text {
+  white-space: pre-line;
+  line-height: 1.5;
+}
+
+.source-list {
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.source-list li {
+  margin-bottom: 0.35rem;
+}
+
+.source-detail {
+  color: #6b7280;
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.feedback button[aria-pressed='true'] {
+  background: #374151;
+  border-color: #374151;
+  color: #fff;
 }

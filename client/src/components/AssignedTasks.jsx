@@ -38,7 +38,8 @@ function AssignedTasks({ childId }) {
       {!loading && !error && tasks.length > 0 && (
         <ul>
           {tasks.map((task) => (
-            <li key={task.id}>
+            // The id lets a source link of the AI summary jump to this task (#task-15).
+            <li key={task.id} id={`task-${task.id}`} className="record-item">
               <strong>{task.title}</strong>
               {task.description && <p>{task.description}</p>}
               {task.development_area && (
