@@ -6,3 +6,5 @@ dist/
 coverage/
 test-results/
 playwright-report/
+# M6 – uploaded documents (never commit them)
+server/uploads/

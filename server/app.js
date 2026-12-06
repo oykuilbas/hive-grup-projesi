@@ -10,6 +10,7 @@ const { requireAuth } = require('./middleware/authMiddleware');
 
 const { createM2Router } = require('./routes/m2Routes');
 const observationRoutes = require('./routes/observationRoutes');
+const documentRoutes = require('./routes/documentRoutes');
 
 // The app is created here and started in index.js, so that API tests
 // (Jest + Supertest) can use the app without opening a port.
@@ -34,6 +35,9 @@ app.use('/api', createM2Router({ db, requireAuth }));
 
 // M5 – Specialist observations
 app.use('/api', observationRoutes);
+
+// M6 – Documents
+app.use('/api', documentRoutes);
 
 // The walking-skeleton endpoint GET /api/tasks was removed: it returned every
 // child's tasks to any logged-in user without checking the child (FR-M2-07).

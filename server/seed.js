@@ -17,7 +17,8 @@ const DEMO_USERS = {
 // Tables are emptied children-first so that foreign keys are never broken.
 // When you add a table that references users or children, delete from it here
 // before the existing lines.
-const TABLES_IN_DELETE_ORDER = ['observations', 'events', 'links', 'tasks', 'children', 'users'];
+// Uploaded files of deleted documents stay in server/uploads; delete that folder to clean up.
+const TABLES_IN_DELETE_ORDER = ['documents', 'observations', 'events', 'links', 'tasks', 'children', 'users'];
 
 // Seed dates are relative to the current week (Monday = 0, Sunday = 6), so the
 // weekly dashboard opens on a week that has sample data.
