@@ -92,7 +92,8 @@ The backend runs without any configuration. To override the defaults, copy `serv
 | GET | /api/auth/me | Returns the logged-in user (`id`, `name`, `role`, and `childId` for a child) |
 
 Protected endpoints need the header `Authorization: Bearer <token>`. Without a valid token they return 401; with the wrong role they return 403.
-| GET | /api/tasks | Returns all tasks from the database (walking skeleton) |
+
+The full list of endpoints, with the roles that may call each one, is in [SDD Section 4](docs/SDD.md#4-api--interfaces).
 
 ## Workflow
 

@@ -164,3 +164,18 @@ test('Unlinked specialist cannot create tasks', async () => {
 });
 
 });
+
+describe('Removed walking-skeleton endpoint', () => {
+  test('GET /api/tasks no longer returns tasks of every child', async () => {
+    for (const user of ['child', 'unlinkedSpecialist', 'parent']) {
+      const token = await tokenFor(user);
+
+      const response = await request(app)
+        .get('/api/tasks')
+        .set('Authorization', `Bearer ${token}`);
+
+      expect(response.status).toBe(404);
+      expect(Array.isArray(response.body)).toBe(false);
+    }
+  });
+});
