@@ -56,14 +56,22 @@ function seedDatabase() {
       .run('Deniz Yılmaz', '2017-05-14', ids.parent, ids.child).lastInsertRowid;
     
 seedLinks(db, { childId, userIds: ids });
-    db.prepare(
-  'INSERT INTO tasks (child_id, title, status, assigned_by) VALUES (?, ?, ?, ?)'
-).run(
-  childId,
-  'Read for 20 minutes',
-  'Pending',
-  ids.parent
-);
+    // M4/M7 – tasks due this week: 3 of 5 completed (60%), Language 2 of 2 (100%),
+    // Motor 1 of 3 (33%). The same numbers as the Flow 3 example in the SRS.
+    const insertTask = db.prepare(`
+      INSERT INTO tasks (child_id, title, description, development_area, due_date, status, assigned_by, completed_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, CASE WHEN ? = 'Completed' THEN CURRENT_TIMESTAMP END)
+    `);
+    const weekTasks = [
+      ['Read for 20 minutes', 'Read one chapter of a picture book.', 'Language', 0, 'Completed', ids.parent],
+      ['Name five animals', 'Name five animals in the picture book.', 'Language', 2, 'Completed', ids.linkedSpecialist],
+      ['Hop on one foot', 'Hop on one foot ten times.', 'Motor', 1, 'Completed', ids.linkedSpecialist],
+      ['Throw and catch a ball', 'Throw and catch a ball five times.', 'Motor', 3, 'Pending', ids.linkedSpecialist],
+      ['Draw a circle and a square', 'Draw the shapes with a pencil.', 'Motor', 4, 'Pending', ids.parent],
+    ];
+    for (const [title, description, area, day, status, assignedBy] of weekTasks) {
+      insertTask.run(childId, title, description, area, dayOfCurrentWeek(day), status, assignedBy, status);
+    }
 
     // M5 – sample observations written by the linked teacher (synthetic text).
     const insertObservation = db.prepare(
