@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../auth/AuthContext';
 
@@ -62,6 +63,12 @@ function ChildHome() {
     <section>
       <h1>Hi, {user.name}</h1>
       <p className="muted">My tasks and schedule</p>
+      {/* FR-M3-05 – the child can open their own weekly schedule (read only). */}
+      {user?.childId && (
+        <p>
+          <Link to={`/child/children/${user.childId}/schedule`}>My weekly schedule</Link>
+        </p>
+      )}
 
       <div className="card">
         <h2>My Tasks</h2>
