@@ -146,4 +146,11 @@ At the time of this screenshot, 25 of the 26 Sprint 3 tickets were Done. Only HI
 ## PMP-6. Retrospective
 
 - What worked well in using Jira:
+  - Each module was split into small tickets (one endpoint, one screen or one test). Each ticket had its own branch and pull request, with the ticket key at the start of the branch name and the commit messages, so Jira showed the code of each ticket in its Development panel and the board showed who was working on what.
+  - Pull requests were approved by the other members and had to pass CI before they were merged, so each of us also read the others' code.
+  - The sprint goals in Jira followed the release plan in PMP-2, so at each progress review (PMP-3, PMP-4, PMP-5) we could compare the board with the plan.
 - What we would do differently:
+  - Start every sprint on its first day. Sprint 1 was never started and Sprint 3 was started on its last day, so for weeks the board did not show our real progress. In Sprint 4 we let Jira start the sprint automatically, and it started on time.
+  - Record dependencies between tickets in Jira (for example with "blocks" links). Some tickets could only start after another member's ticket was merged, and we agreed on this order only in our group chat.
+  - Keep the ticket key in every merge commit and delete each branch after merging. A few merge commits were created without the key, so they did not appear in Jira, and several merged branches stayed in the repository.
+  - Plan the end-to-end test of each module in the same sprint as the module. The M3 test was written in the last sprint and found a missing link on the child's screen that had been there since v0.1.
