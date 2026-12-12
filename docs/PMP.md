@@ -121,13 +121,25 @@ At the time of this screenshot, 25 of the 26 Sprint 3 tickets were Done. Only HI
 ## PMP-5. Progress Review: Final (v1.0)
 
 **Jira board screenshot:**  
+![Sprint 4 in Jira, 9–20 December 2026](img/pmp5-board.png)
 
 | Epic | Planned for this point | Status (Done / In progress / Not started) |
 |---|---|---|
-| | | |
-| | | |
+| M1 – Login and roles | End-to-end test: each role logs in to its own screen, cannot open another role's screen and can log out; a wrong password is rejected (HIVE-58) | Done |
+| M2 – Linking specialists | Completed in v0.2, with the Flow 2 end-to-end test (HIVE-66) | Done |
+| M3 – Weekly schedule | End-to-end test: the parent adds events and the parent and the child see them in the weekly view, ordered by time (HIVE-73) | Done |
+| M4 – Tasks | Completed in v0.1, with the Flow 1 end-to-end test (HIVE-87); CI branch coverage threshold raised to 60% | Done |
+| M5 – Specialist entries | End-to-end test: a linked specialist adds and edits an observation, and the parent sees it with the "edited" label (HIVE-92) | Done |
+| M6 – Documents | End-to-end test: the parent uploads a PDF, and the linked teacher views and downloads the same file (HIVE-97) | Done |
+| M7 – Weekly statistics | End-to-end test: the linked teacher sees the weekly statistics, which update when a task is added (HIVE-101) | Done |
+| M8 – Role-based AI summary | Completed in v0.2, with the Flow 3 end-to-end test (HIVE-109) | Done |
 
 **Changes to the plan (if any):**
+
+- Sprint 4 started on its first day, as planned in PMP-4: Jira started it automatically on 9 December 2026.
+- The end-to-end tests of M1, M3, M5, M6 and M7 were added. Together with Flow 1, Flow 2 and Flow 3, each of M1–M8 now has at least one end-to-end test, and all 11 end-to-end tests (8 files) pass in CI.
+- Writing the M3 end-to-end test showed a defect: the child's weekly schedule page existed, but the child's home page had no link to it (FR-M3-05). A "My weekly schedule" link was added in HIVE-73.
+- The branch coverage threshold in CI was raised from 40% to 60%, as planned for v1.0 in PMP-2. Backend branch coverage is 87.89% with 155 passing server tests.
 
 ---
 
