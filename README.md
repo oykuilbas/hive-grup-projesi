@@ -6,18 +6,19 @@ SENG 383 term project – Group 10, Section-1
 
 ## Team
 
-| Name | GitHub |
-|---|---|
-| Öykü İlbaş | @oykuilbas |
-| Muhammed Fatih Karagöz | @muhammedfatihkaragoz |
-| Elif Beliz Özçimen | @belizozc |
+| Name | GitHub | Modules |
+|---|---|---|
+| Öykü İlbaş | @oykuilbas | M3 – Weekly schedule, M4 – Tasks |
+| Muhammed Fatih Karagöz | @muhammedfatihkaragoz | M1 – Login and roles, M5 – Specialist entries, M8 – Role-based AI summary |
+| Elif Beliz Özçimen | @belizozc | M2 – Linking specialists, M6 – Documents, M7 – Weekly statistics |
 
 ## Project structure
 
 ```
 client/   React frontend (Vite)
 server/   Node.js + Express REST API with SQLite
-docs/     SRS, SDD and PMP
+e2e/      Playwright end-to-end tests
+docs/     SRS, SDD, PMP and team conventions
 ```
 
 ## Requirements
@@ -57,7 +58,28 @@ cd server
 npm test
 ```
 
-`npm test` runs the backend API tests (Jest + Supertest) on a separate in-memory database, so your `hive.db` is not changed. `npm run test:coverage` also shows the code coverage. The same tests run in CI on every pull request.
+`npm test` runs the backend API tests (Jest + Supertest) on a separate in-memory database, so your `hive.db` is not changed. `npm run test:coverage` also shows the code coverage; CI fails if branch coverage is below 60%.
+
+**End-to-end tests (Playwright)** – run them from the project root:
+
+```
+npm install
+npx playwright install chromium
+npx playwright test
+```
+
+Playwright starts the backend (with the seed data and `AI_MODE=mock`) and the frontend by itself. If they are already running it reuses them, so close any `npm start` or `npm run dev` window first to test with fresh data in mock mode. There is at least one end-to-end test for each of M1–M8 (11 tests in `e2e/`).
+
+All of these tests run in CI (GitHub Actions) on every pull request and on every push to `main`.
+
+## Releases
+
+| Tag | Content |
+|---|---|
+| v0.0 | Walking skeleton: database, API and frontend connected, CI set up |
+| v0.1 | M1–M4 with API tests and the first end-to-end test (Flow 1) in CI |
+| v0.2 | M1–M8, end-to-end tests of the three critical flows, final SRS and SDD |
+| v1.0 | An end-to-end test for each of M1–M8, 60% branch coverage threshold in CI |
 
 ## Demo accounts
 

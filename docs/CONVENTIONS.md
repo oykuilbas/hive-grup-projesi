@@ -39,13 +39,20 @@ After `requireAuth`, `req.user` is:
 
 ## Child access (M2, HIVE-61)
 
-Routes with `:childId` must also check the user's relationship to the child (SDD Section 4):
+Routes with `:childId` must also check the user's relationship to the child (SDD Section 4) with the `canAccessChild` middleware, after `requireAuth`:
 
 - parent → only their own child (`children.parent_id`)
-- specialist → only a child they are currently linked to (`links` table)
-- child → only themself, and only where the SDD access column allows it
+- specialist → only a child they are currently linked to (`links` table, checked on every request)
+- child → only themself, and only where the SDD access column allows it (`canAccessChild.allowChild`)
 
-The exact function signature is announced by Elif in HIVE-61. Until it is merged, use a temporary stand-in that always allows access, and replace it when the real one arrives.
+```js
+const canAccessChild = require('../middleware/canAccessChild');
+
+router.get('/children/:childId/observations', requireAuth, canAccessChild, handler);
+router.get('/children/:childId/events', requireAuth, canAccessChild.allowChild, handler);
+```
+
+For a route that identifies a record by its own ID (for example `/observations/:observationId`), first load the record, set `req.params.childId` to its child, and then call `canAccessChild`.
 
 ## Errors
 
@@ -69,10 +76,11 @@ Success: `200` with data, `201` with the created record, `204` with no body afte
 
 ## Frontend API calls
 
-All requests go through the shared helper `client/src/api.js` (added in HIVE-55). It adds the token and turns error responses into a thrown `Error` with the server's message. Until it is merged, build your pages with sample data.
+All requests go through the shared helper `client/src/api.js` (added in HIVE-55). It adds the token and turns error responses into a thrown `Error` with the server's message.
 
 ## Git
 
 - Branch: `HIVE-xx-short-description`, commit: `HIVE-xx Short description`.
-- Never push to `main`. Open a pull request, tell the group, and we merge together.
+- Never push to `main`. Open a pull request, add the other two members as reviewers and tell the group.
 - Before opening a pull request, merge the latest `main` into your branch and check that it still runs.
+- Merge only after the other two members approve and CI passes. Start the merge commit message with the Jira key (`HIVE-xx Merge pull request …`) and delete the branch after merging.

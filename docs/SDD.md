@@ -2,7 +2,7 @@
 
 **Team name:** Hive (Group 10, Section-1)  
 **Version:** ☐ First version (Week 6) ☒ Final (Week 10)  
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-22
 
 ---
 
@@ -41,7 +41,7 @@ flowchart LR
 | Backend | Node.js, Express, jsonwebtoken (JWT), bcrypt, multer (file upload) |
 | Database | SQLite |
 | AI | Gemini API, accessed only from the backend |
-| Testing | Jest + Supertest (backend unit and API tests, branch coverage threshold in CI), Playwright (end-to-end tests); Vitest for frontend unit tests is planned for v1.0 |
+| Testing | Jest + Supertest (backend unit and API tests, 60% branch coverage threshold in CI), Playwright (end-to-end tests: at least one for each of M1–M8, which also cover the frontend) |
 | CI | GitHub Actions |
 
 ---
@@ -52,7 +52,7 @@ flowchart LR
 |---|---|---|
 | M1 | Frontend: `LoginPage`, `AuthContext`, `ProtectedRoute`, `Layout`, shared request helper `api.js`. Backend: `authRoutes`, `authService`, `authMiddleware` (`requireAuth`, `requireRole`), `users` table. | FR-M1-01 … FR-M1-07 |
 | M2 | Frontend: `LinkedSpecialistsPage` (parent), `MyChildrenPage` (specialist). Backend: `m2Routes` (`createM2Router`), `canAccessChild` middleware, `links` table, `seedLinks`. | FR-M2-01 … FR-M2-07 |
-| M3 | Frontend: `WeeklySchedulePage`, `EventForm`. Backend: `eventRoutes`, `events` table. | FR-M3-01 … FR-M3-05 |
+| M3 | Frontend: `WeeklySchedulePage`, `EventForm`; the child opens their own schedule from `ChildHome`. Backend: `eventRoutes`, `events` table. | FR-M3-01 … FR-M3-05 |
 | M4 | Frontend: `TaskForm`, `AssignedTasks`, `ChildHome` (the child's own task list). Backend: `taskRoutes`, `taskCompletionRoutes`, `assignedTaskRoutes`, `developmentAreas` (fixed list), `tasks` table. | FR-M4-01 … FR-M4-07 |
 | M5 | Frontend: `ObservationList`, `ObservationForm`. Backend: `observationRoutes`, `observations` table. | FR-M5-01 … FR-M5-06 |
 | M6 | Frontend: `DocumentsPage`, `UploadForm`. Backend: `documentRoutes` (multer), `documents` table, `server/uploads` folder. | FR-M6-01 … FR-M6-05 |
@@ -358,7 +358,7 @@ The main screens follow the example screens in Appendix A of the assignment, lim
 | Specialist – assign and track tasks | ![Specialist tasks](img/ui-specialist-tasks.png) | M4 |
 | Child – my tasks and schedule | ![Child tasks](img/ui-child-tasks.png) | M1, M3, M4 |
 
-Implemented pages (v0.2):
+Implemented pages (v1.0):
 
 | Address | Page | Roles | Module |
 |---|---|---|---|
@@ -368,7 +368,7 @@ Implemented pages (v0.2):
 | `/parent/children/:childId/documents`, `/specialist/children/:childId/documents` | Documents: upload, list, view, download | Parent, linked specialist | M6 |
 | `/parent/children/:childId/specialists` | Linked specialists | Parent | M2 |
 | `/specialist/children` | My children | Specialist | M2 |
-| `/…/children/:childId/schedule` | Weekly schedule | Parent, linked specialist, child | M3 |
+| `/…/children/:childId/schedule` | Weekly schedule (the child opens it from the "My weekly schedule" link on their home page) | Parent, linked specialist, child | M3 |
 
 ---
 
@@ -378,3 +378,4 @@ Implemented pages (v0.2):
 |---|---|---|
 | 2026-11-07 | First version | Hive team |
 | 2026-12-06 | Final version (v0.2): module components and table names match the code (`links` table, `m2Routes`, `canAccessChild`); M4 API table corrected; `weekStart` query parameter; AI modes, 503 error and data minimisation; document storage; Flow 1 starts with the parent; implemented pages listed. | Muhammed Fatih Karagöz |
+| 2026-12-22 | v1.0: testing row updated (an end-to-end test for each of M1–M8 and a 60% branch coverage threshold; frontend unit tests with Vitest were not added, because the end-to-end tests cover the frontend); the child's link to the weekly schedule. | Muhammed Fatih Karagöz |
