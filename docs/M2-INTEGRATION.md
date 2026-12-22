@@ -1,5 +1,7 @@
 # M2 integration contract
 
+> Written in Sprint 2 to integrate M2 with M1. The final API and access rules are in SDD Section 4 and in `docs/CONVENTIONS.md`.
+
 M2 uses the M1 users/children schema, login, and authentication middleware now pulled from `main` into `HIVE-59-m2-links`.
 
 - `server/middleware/authMiddleware.js` exports `requireAuth(req, res, next)` and sets `req.user = { id, name, role }` (plus `childId` for a child). `server/app.js` mounts `createM2Router({ db, requireAuth })` under `/api`; `server/index.js` only starts the app.
